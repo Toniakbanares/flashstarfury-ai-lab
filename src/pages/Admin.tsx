@@ -50,21 +50,20 @@ const Admin = () => {
   const [filter, setFilter] = useState<Filter>("all");
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
-  const loadHistory = useCallback(async (append = false) => {
+  const loadHistory = useCallback(async (offset = 0) => {
     if (!canView) return;
     setHistoryLoading(true);
     setHistoryError(null);
-    const offset = append ? history.length : 0;
     const { data, error: loadError } = await supabase.rpc("admin_generation_history", { _limit: PAGE_SIZE, _offset: offset });
     if (loadError) {
       setHistoryError("Não foi possível carregar o histórico de gerações.");
     } else {
       const rows = (data || []) as GenerationHistoryItem[];
-      setHistory((current) => append ? [...current, ...rows] : rows);
+      setHistory((current) => offset > 0 ? [...current, ...rows] : rows);
       setHasMore(rows.length === PAGE_SIZE);
     }
     setHistoryLoading(false);
-  }, [canView, history.length]);
+  }, [canView]);
 
   useEffect(() => {
     if (!canView) return;
@@ -73,7 +72,7 @@ const Admin = () => {
       else setStats(data as unknown as Stats);
     });
     loadHistory();
-  }, [canView]);
+  }, [canView, loadHistory]);
 
   const visibleHistory = useMemo(() => history.filter((item) => {
     if (filter === "all") return true;
@@ -192,7 +191,7 @@ const Admin = () => {
         </div>
 
         {hasMore && (
-          <button onClick={() => loadHistory(true)} disabled={historyLoading} className="mx-auto flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-xs text-muted-foreground hover:text-foreground disabled:opacity-50">
+          <button onClick={() => loadHistory(history.length)} disabled={historyLoading} className="mx-auto flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-xs text-muted-foreground hover:text-foreground disabled:opacity-50">
             {historyLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />} Carregar mais
           </button>
         )}

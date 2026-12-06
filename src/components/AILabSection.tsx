@@ -13,7 +13,7 @@ import { generateImageServer, generateVideoServer, generate3DServer } from "@/li
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCredits } from "@/hooks/useCredits";
-import { supabase } from "@/integrations/supabase/client";
+import { recordGeneration } from "@/lib/generationHistory";
 import { Slider } from "@/components/ui/slider";
 import { Progress } from "@/components/ui/progress";
 import { copyToClipboard } from "@/lib/share";
@@ -134,12 +134,16 @@ const AILabSection = () => {
 
     if (!user) return null;
     try {
-      const { data } = await supabase.from("generations").insert({
-        user_id: user.id, prompt, image_url: imageUrl, result_text: resultText,
-        tool_type: TOOL_TYPE[mode], is_public: true,
-      }).select("id").maybeSingle();
-      return data?.id ?? null;
+      return await recordGeneration({
+        prompt,
+        imageUrl,
+        resultText,
+        videoUrl,
+        toolType: TOOL_TYPE[mode],
+        isPublic: true,
+      });
     } catch {
+      toast({ title: "Geração criada, mas não salva online", description: "O download local continua disponível.", variant: "destructive" });
       return null;
     }
   };

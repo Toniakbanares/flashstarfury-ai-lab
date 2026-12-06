@@ -23,6 +23,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -49,6 +50,7 @@ export type Database = {
           reason: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -80,6 +82,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           generation_id: string
@@ -113,7 +116,9 @@ export type Database = {
           result_text: string | null
           tool_type: string
           user_id: string
+          video_url: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -124,6 +129,7 @@ export type Database = {
           result_text?: string | null
           tool_type?: string
           user_id: string
+          video_url?: string | null
         }
         Update: {
           created_at?: string
@@ -135,6 +141,7 @@ export type Database = {
           result_text?: string | null
           tool_type?: string
           user_id?: string
+          video_url?: string | null
         }
         Relationships: []
       }
@@ -146,6 +153,7 @@ export type Database = {
           name: string | null
           source: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -169,6 +177,7 @@ export type Database = {
           offer_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -214,6 +223,7 @@ export type Database = {
           url: string
           views_count: number
         }
+        ComputedFields: never
         Insert: {
           benefits?: string[] | null
           category?: string
@@ -269,6 +279,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -294,6 +305,7 @@ export type Database = {
           offer_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -324,6 +336,7 @@ export type Database = {
           last_reset_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           credits_remaining?: number
@@ -347,15 +360,16 @@ export type Database = {
           namespace: string
           updated_at: string
           user_id: string
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           id?: string
           key: string
           namespace: string
           updated_at?: string
           user_id: string
-          value: Json
+          value: NonNullable<Json>
         }
         Update: {
           id?: string
@@ -363,7 +377,7 @@ export type Database = {
           namespace?: string
           updated_at?: string
           user_id?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -373,6 +387,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -390,7 +405,21 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      admin_usage_stats: { Args: never; Returns: Json }
+      admin_generation_history: {
+        Args: { _limit?: number; _offset?: number }
+        Returns: {
+          author_name: string
+          created_at: string
+          id: string
+          image_url: string
+          prompt: string
+          result_text: string
+          tool_type: string
+          user_id: string
+          video_url: string
+        }[]
+      }
+      admin_usage_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

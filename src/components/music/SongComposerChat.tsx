@@ -4,6 +4,7 @@ import { Loader2, Send, Sparkles, Square, Copy, Download, Save, Wand2, Trash2 } 
 import { toast } from "sonner";
 import { askAIStream, askAI, AiError } from "@/lib/musicAi";
 import { saveProject, downloadText } from "@/lib/musicStore";
+import { recordGeneration } from "@/lib/generationHistory";
 import {
   MAGIC_PROMPT_SYSTEM,
   QUICK_STYLES,
@@ -77,12 +78,17 @@ const SongComposerChat = () => {
       );
 
       setPhase("Finalizando a versão profissional…");
-      await askAIStream(
+      const finalLyric = await askAIStream(
         SONG_FINAL_SYSTEM,
         `${originalRequest}\n\nBRIEFING:\n${brief}\n\nPRIMEIRA VERSÃO:\n${draft}\n\nCRÍTICA EDITORIAL OBRIGATÓRIA:\n${critique}`,
         (acc) => setMessages((m) => m.map((x) => (x.id === aiMsg.id ? { ...x, content: acc } : x))),
         ctrl.signal,
       );
+      try {
+        await recordGeneration({ prompt: text, toolType: "lyrics", resultText: finalLyric });
+      } catch {
+        toast.warning("A letra foi gerada, mas não entrou no histórico online.");
+      }
     } catch (e) {
       const msg = e instanceof AiError || e instanceof Error ? e.message : "Falha ao compor";
       if (!ctrl.signal.aborted) {

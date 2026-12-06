@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Loader2, Download, Sparkles } from "lucide-react";
 import { generateCover } from "@/lib/musicAi";
 import { preloadImage } from "@/lib/freeai";
+import { recordGeneration } from "@/lib/generationHistory";
 
 import { downloadBlob, saveProject } from "@/lib/musicStore";
 import { toast } from "sonner";
@@ -20,6 +21,11 @@ const CoverDesigner = () => {
       if (!res?.imageUrl) throw new Error(res?.error || "Nenhuma imagem retornada");
       await preloadImage(res.imageUrl);
       setUrl(res.imageUrl);
+      try {
+        await recordGeneration({ prompt, toolType: "image", imageUrl: res.imageUrl });
+      } catch {
+        toast.warning("A capa foi gerada, mas não entrou no histórico online.");
+      }
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Falha ao gerar a capa");
     } finally {

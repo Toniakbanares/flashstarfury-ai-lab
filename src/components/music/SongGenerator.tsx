@@ -4,6 +4,7 @@ import { Loader2, Sparkles, Shuffle, Copy, Download, Save, Square, Wand2, Slider
 import { toast } from "sonner";
 import { askAIStream, AiError } from "@/lib/musicAi";
 import { saveProject, downloadText } from "@/lib/musicStore";
+import { recordGeneration } from "@/lib/generationHistory";
 import {
   GENRES, MOODS, VOICES, TEMPOS, LANGUAGES, STRUCTURES, PRESETS,
   randomIdea, randomTheme, buildSongBrief, buildStylePrompt, SONG_SYSTEM, type SongIdea,
@@ -47,12 +48,17 @@ const SongGenerator = () => {
     const ctrl = new AbortController();
     abortRef.current = ctrl;
     try {
-      await askAIStream(
+      const generatedLyric = await askAIStream(
         SONG_SYSTEM,
         `Componha uma música completa, original e profissional com base neste briefing:\n\n${buildSongBrief(idea, extra)}`,
         setOutput,
         ctrl.signal,
       );
+      try {
+        await recordGeneration({ prompt: idea.theme, toolType: "lyrics", resultText: generatedLyric });
+      } catch {
+        toast.warning("A letra foi gerada, mas não entrou no histórico online.");
+      }
       toast.success("Música gerada");
     } catch (e) {
       const msg = e instanceof AiError || e instanceof Error ? e.message : "Falha ao gerar";
